@@ -171,6 +171,11 @@ def process_outreach_batch(db_path, override_limit, delay, sender_name, sender_c
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     
+    # Log total remaining verified leads in the queue
+    cursor.execute("SELECT COUNT(*) FROM leads WHERE email IS NOT NULL AND email != '' AND status = 'pending'")
+    total_remaining = cursor.fetchone()[0]
+    print(f"Queue Status: {total_remaining} verified leads currently waiting in the database.")
+    
     # Get leads with emails that are pending
     cursor.execute("""
     SELECT id, name, address, email FROM leads 
