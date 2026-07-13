@@ -27,6 +27,7 @@ jobs:
         env:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
         run: |
           # 1. Initialize DB if not exists
           python setup_db.py
@@ -34,7 +35,10 @@ jobs:
           # 2. Check for new unsubscribes in inbox (Fast)
           python handle_unsubscribes.py
           
-          # 3. Dispatch the day's batch of emails based on warmup limits (Fast)
+          # 3. Auto-replenish queue if remaining leads cover less than 3 days of sending
+          python replenish_queue.py
+          
+          # 4. Dispatch the day's batch of emails based on warmup limits
           python send_emails.py --name "Jai" --company "Voice Calling AI" --delay 10
 
       - name: Save Campaign Progress (Commit database changes)
