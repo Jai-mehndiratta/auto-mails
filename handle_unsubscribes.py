@@ -25,9 +25,8 @@ def process_unsubscribes(db_path="outreach.db"):
         mail.login(email_user, email_pass)
         mail.select("inbox")
         
-        # Search for unread emails or any emails containing 'unsubscribe'
-        # We search specifically for the term 'unsubscribe' in the subject or body
-        status, messages = mail.search(None, '(BODY "unsubscribe")')
+        # Search specifically for UNREAD emails containing the term 'unsubscribe' in the subject or body
+        status, messages = mail.search(None, '(UNSEEN BODY "unsubscribe")')
         
         if status != "OK":
             print("No matching unsubscribe emails found or search failed.")
