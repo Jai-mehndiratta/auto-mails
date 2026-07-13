@@ -1,0 +1,46 @@
+name: Bulk Lead Scraper (Manual Run Only)
+
+on:
+  # Manual trigger only to populate and scrape database pages
+  workflow_dispatch:
+    inputs:
+      location:
+        description: 'Target location to fetch (e.g. "Denver, CO" or "Toronto, ON")'
+        required: true
+        default: 'Denver, CO'
+
+jobs:
+  scrape-leads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Fetch and Scrape leads
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: |
+          # 1. Fetch listings from Google Maps Places API
+          python fetch_leads.py --location "${{ github.event.inputs.location }}" --output temp_prospects.csv
+          
+          # 2. Ingest them into database
+          python import_leads.py --csv temp_prospects.csv
+          
+          # 3. Crawl websites for email addresses in the background
+          python enrich_leads_free.py --limit 100
+
+      - name: Save Scraping Results (Commit database changes)
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add outreach.db
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Save newly scraped lead emails [skip ci]" && git push)
