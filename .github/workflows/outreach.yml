@@ -36,7 +36,7 @@ jobs:
           python replenish_queue.py
           
           # 4. Dispatch the day's batch of emails based on warmup limits
-          python send_emails.py --name "Jai" --company "Voice Calling AI" --delay 10
+          python send_emails.py --name "Jai" --company "Voice Calling AI" --delay 90
 
       - name: Save Campaign Progress (Commit database changes)
         run: |
