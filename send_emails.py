@@ -225,8 +225,10 @@ def process_outreach_batch(db_path, override_limit, delay, sender_name, sender_c
         
         # Sleep to comply with limits and avoid spam flags
         if sent_count < len(leads):
-            print(f"Waiting {delay} seconds before next email...")
-            time.sleep(delay)
+            # Introduce a +/- 20% randomized jitter to the delay to mimic human behavior
+            jitter_delay = int(random.uniform(0.8 * delay, 1.2 * delay))
+            print(f"Waiting {jitter_delay} seconds before next email (randomized)...")
+            time.sleep(jitter_delay)
             
     conn.close()
     print(f"\nBatch complete. Successfully sent {sent_count} emails.")
