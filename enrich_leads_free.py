@@ -6,11 +6,28 @@ import time
 import argparse
 from bs4 import BeautifulSoup
 
+import urllib.parse
+
 # Standard regular expression for identifying email addresses in text
 EMAIL_REGEX = re.compile(r'[a-zA-Z0-9.\-_+#~]+@[a-zA-Z0-9.\-_]+\.[a-zA-Z]{2,15}')
 
 # Ignore typical false-positive files that match email patterns but are assets or icons
 EXCLUDED_EXTENSIONS = ('.png', '.jpg', '.jpeg', '.gif', '.css', '.js', '.svg', '.webp')
+
+def extract_domain(url):
+    """
+    Extracts the clean domain name (e.g., example.com) from a URL.
+    """
+    if not url or url == 'N/A':
+        return None
+    try:
+        parsed = urllib.parse.urlparse(url)
+        domain = parsed.netloc
+        if domain.startswith("www."):
+            domain = domain[4:]
+        return domain.lower() if domain else None
+    except Exception:
+        return None
 
 def clean_emails(emails_set):
     """
@@ -41,7 +58,8 @@ def scrape_emails_from_website(url):
     
     print(f"Scraping website: {url}...")
     try:
-        response = requests.get(url, headers=headers, timeout=10)
+        # Use a strict timeout tuple: 3.05s to connect, 5s to read data
+        response = requests.get(url, headers=headers, timeout=(3.05, 5))
         if response.status_code == 200:
             soup = BeautifulSoup(response.text, 'html.parser')
             
@@ -86,9 +104,21 @@ def enrich_leads_free(db_path="outreach.db", limit=50):
     print(f"Starting free email enrichment for {len(leads)} domains...")
     
     updated_count = 0
+    domain_cache = {}
     
     for lead_id, name, website in leads:
-        email = scrape_emails_from_website(website)
+        domain = extract_domain(website)
+        
+        # Check cache to avoid hitting the same domain multiple times
+        if domain and domain in domain_cache:
+            email = domain_cache[domain]
+            print(f"Using cached result for domain '{domain}': {email}")
+        else:
+            email = scrape_emails_from_website(website)
+            if domain:
+                domain_cache[domain] = email
+            # Small delay only when we actually made a web request
+            time.sleep(1.5)
         
         if email:
             print(f"-> Found email: {email}")
@@ -105,9 +135,6 @@ def enrich_leads_free(db_path="outreach.db", limit=50):
         else:
             print("-> No email found on homepage.")
             
-        # Small delay to respect server resources
-        time.sleep(1.5)
-        
     conn.close()
     print(f"\nEnrichment complete. Updated {updated_count} leads with emails.")
 
