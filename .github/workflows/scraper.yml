@@ -4,10 +4,10 @@ on:
   # Manual trigger only to populate and scrape database pages
   workflow_dispatch:
     inputs:
-      location:
-        description: 'Target location to fetch (e.g. "Denver, CO" or "Toronto, ON")'
+      query:
+        description: 'Search query (e.g. "Plumbers in Toronto, ON" or "HVAC companies in Chicago, IL")'
         required: true
-        default: 'Denver, CO'
+        default: 'HVAC companies in Denver, CO'
 
 jobs:
   scrape-leads:
@@ -30,7 +30,7 @@ jobs:
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
         run: |
           # 1. Fetch listings from Google Maps Places API
-          python fetch_leads.py --location "${{ github.event.inputs.location }}" --output temp_prospects.csv
+          python fetch_leads.py --query "${{ github.event.inputs.query }}" --output temp_prospects.csv
           
           # 2. Ingest them into database
           python import_leads.py --csv temp_prospects.csv

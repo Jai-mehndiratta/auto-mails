@@ -26,20 +26,20 @@ def get_place_details(place_id, api_key):
         print(f"Error fetching place details for {place_id}: {e}")
     return 'N/A', 'N/A'
 
-def get_hvac_companies(location, api_key):
+def fetch_places_data(query, api_key):
     """
-    Queries Google Places API for HVAC companies in a specific location.
+    Queries Google Places API for business listings using a search query.
     """
     url = "https://maps.googleapis.com/maps/api/place/textsearch/json"
     params = {
-        'query': f'HVAC companies in {location}',
+        'query': query,
         'key': api_key
     }
     
     companies = []
     next_page_token = None
     
-    print(f"Searching for HVAC companies in: {location}...")
+    print(f"Searching for: {query}...")
     
     while True:
         if next_page_token:
@@ -84,8 +84,8 @@ def get_hvac_companies(location, api_key):
 
 def main():
     parser = argparse.ArgumentParser(description="Fetch public business info from Google Places API.")
-    parser.add_argument("--location", required=True, help="City or region to search (e.g., 'Chicago, IL' or 'Toronto, ON')")
-    parser.add_argument("--output", default="hvac_companies.csv", help="Output CSV file path")
+    parser.add_argument("--query", required=True, help="Full search query (e.g., 'Plumbers in Chicago, IL' or 'Locksmiths in Toronto, ON')")
+    parser.add_argument("--output", default="leads.csv", help="Output CSV file path")
     args = parser.parse_args()
 
     # Load API key from environment variable for security
@@ -98,7 +98,7 @@ def main():
         print("  macOS/Linux:            export GOOGLE_PLACES_API_KEY=\"your_key\"")
         return
 
-    results = get_hvac_companies(args.location, api_key)
+    results = fetch_places_data(args.query, api_key)
     
     if not results:
         print("No companies found or query failed.")
