@@ -45,6 +45,13 @@ def initialize_database(db_path="outreach.db"):
     )
     """)
     
+    # Create searched_queries table to track which city/niche queries have been executed
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS searched_queries (
+        query TEXT PRIMARY KEY
+    )
+    """)
+    
     # Initialize campaign start date if not present
     cursor.execute("SELECT value FROM campaign_meta WHERE key = 'start_date'")
     if not cursor.fetchone():
