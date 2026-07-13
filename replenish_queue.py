@@ -4,9 +4,50 @@ import subprocess
 import sys
 import random
 from datetime import datetime
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 
 # Pre-defined list of niches and cities
 TARGET_NICHES = ["HVAC companies", "Plumbers", "Electricians", "Locksmiths", "Appliance Repair", "Towing Services"]
+
+def send_alert_email(subject, body):
+    """
+    Sends an SMTP alert email to the administrator (SMTP_USER).
+    """
+    sender_email = os.environ.get("SMTP_USER")
+    sender_password = os.environ.get("SMTP_PASSWORD")
+    smtp_server = os.environ.get("SMTP_SERVER", "smtp.gmail.com")
+    try:
+        smtp_port = int(os.environ.get("SMTP_PORT", "465"))
+    except ValueError:
+        smtp_port = 465
+
+    if not sender_email or not sender_password:
+        print("Alert notification: SMTP credentials missing in environment. Cannot send alert email.")
+        return
+
+    msg = MIMEMultipart()
+    msg['From'] = sender_email
+    msg['To'] = sender_email
+    msg['Subject'] = subject
+    
+    # Precedence header for automated system notification
+    msg['Precedence'] = 'bulk'
+    msg.attach(MIMEText(body, 'plain'))
+
+    try:
+        if smtp_port == 465:
+            server = smtplib.SMTP_SSL(smtp_server, smtp_port)
+        else:
+            server = smtplib.SMTP(smtp_server, smtp_port)
+            server.starttls()
+        server.login(sender_email, sender_password)
+        server.sendmail(sender_email, sender_email, msg.as_string())
+        server.quit()
+        print("Alert email sent successfully to your inbox.")
+    except Exception as e:
+        print(f"Failed to send alert email: {e}")
 
 TARGET_CITIES = [
     "Toronto, ON", "Vancouver, BC", "Calgary, AB", "Montreal, QC",
@@ -98,6 +139,19 @@ def auto_replenish_queue(db_path="outreach.db"):
     
     if not query:
         print("Warning: All configured city and niche combinations have already been queried!")
+        subject = "ACTION REQUIRED: HVAC Outreach System is out of leads"
+        body = (
+            "Hi Jai,\n\n"
+            "This is an automated alert from your Outreach System running on GitHub Actions.\n\n"
+            "The system attempted to auto-replenish the lead database because the queue is running low, "
+            "but ALL preconfigured city and niche combinations have already been queried.\n\n"
+            "To resolve this, open your project folder on your Desktop, edit 'replenish_queue.py' and "
+            "'bulk_populate_leads.py' to add more target cities/niches/countries, and push the "
+            "changes to GitHub.\n\n"
+            "Best,\n"
+            "Outreach Pipeline Bot"
+        )
+        send_alert_email(subject, body)
         return
         
     print(f"Executing auto-replenish query: '{query}'")
