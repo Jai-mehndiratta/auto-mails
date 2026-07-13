@@ -1,0 +1,47 @@
+HOW TO DEPLOY TO GOOGLE CLOUD (FOR ZERO-LAPTOP RUNTIME)
+======================================================
+
+Follow these steps to deploy this project as a serverless Google Cloud Run Job that triggers automatically every day, even when your laptop is turned off.
+
+Prerequisites:
+1. Install the Google Cloud CLI (gcloud) on your computer.
+2. Run `gcloud auth login` to authenticate with your Google account.
+3. Run `gcloud config set project YOUR_PROJECT_ID` to set your target project.
+
+---
+
+STEP 1: Create a Google Cloud Storage Bucket
+This bucket will store your SQLite database (outreach.db) so that your campaign history is kept between daily runs.
+
+Run this command in your terminal:
+gcloud storage buckets create gs://YOUR_BUCKET_NAME --location=US
+
+---
+
+STEP 2: Deploy the Cloud Run Job
+Build the Docker image and deploy the container as a Cloud Run Job.
+
+Run this command in the project folder:
+gcloud run jobs deploy hvac-outreach-job \
+    --source . \
+    --region us-central1 \
+    --set-env-vars="GOOGLE_PLACES_API_KEY=AIzaSyBx-wrpP5s92gAcEgrEPBgaBTY8sdKge3w,SMTP_USER=mendiratta.jai12@gmail.com,SMTP_PASSWORD=iaaq jlqr zgow xsbe" \
+    --args="--bucket=YOUR_BUCKET_NAME","--script=run_pipeline_free.py","--location=Denver, CO","--name=Jai","--company=Voice Calling AI","--limit=10","--delay=5"
+
+*Note: Replace YOUR_BUCKET_NAME with the name of the bucket you created in Step 1.
+*Note: We shortened --delay to 5 seconds here because Cloud Run Jobs have a max timeout of 600s, so it runs quickly.
+
+---
+
+STEP 3: Schedule the Job Daily
+Create a Cloud Scheduler trigger to run the job at a specific time every day (e.g., 9:00 AM Central Time).
+
+Run this command in your terminal:
+gcloud scheduler jobs create http hvac-outreach-trigger \
+    --schedule="0 9 * * *" \
+    --time-zone="America/Chicago" \
+    --uri="https://us-central1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/YOUR_PROJECT_ID/jobs/hvac-outreach-job:run" \
+    --http-method=POST \
+    --oauth-service-account-email="YOUR_PROJECT_NUMBER-compute@developer.gserviceaccount.com"
+
+*Note: You can find your project number and default service account email in the IAM panel of your GCP Console.
