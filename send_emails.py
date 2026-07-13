@@ -25,10 +25,6 @@ Would you be open to hearing a quick 2-minute demo of how it sounds?
 Best,
 
 {sender_name}
-{sender_company}
-
----
-To opt out, reply 'unsubscribe' and we will remove your contact.
 """
     },
     {
@@ -44,10 +40,6 @@ Would it be alright if I sent over a short 2-minute recording of how the voice a
 Thanks,
 
 {sender_name}
-{sender_company}
-
----
-Reply 'unsubscribe' if you'd prefer not to hear from us.
 """
     },
     {
@@ -63,10 +55,6 @@ If you're open to it, I can send you a quick 2-minute demo of the voice assistan
 Regards,
 
 {sender_name}
-{sender_company}
-
----
-To unsubscribe from future emails, please reply 'unsubscribe'.
 """
     }
 ]
