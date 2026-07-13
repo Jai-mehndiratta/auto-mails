@@ -56,13 +56,10 @@ def main():
     enrich_cmd = [sys.executable, "enrich_leads_free.py"]
     run_command(enrich_cmd)
 
-    # Optional Unsubscribe Check & Sending
+    # Optional Sending
     smtp_user = os.environ.get("SMTP_USER")
     smtp_pass = os.environ.get("SMTP_PASSWORD")
     if smtp_user and smtp_pass:
-        print("\n=== Step 4.5: Checking for Unsubscribe Requests ===")
-        run_command([sys.executable, "handle_unsubscribes.py"])
-
         print("\n=== Step 5: Executing Outreach Campaign ===")
         send_cmd = [
             sys.executable, "send_emails.py",

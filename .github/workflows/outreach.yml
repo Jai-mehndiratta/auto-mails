@@ -32,10 +32,7 @@ jobs:
           # 1. Initialize DB if not exists
           python setup_db.py
           
-          # 2. Check for new unsubscribes in inbox (Fast)
-          python handle_unsubscribes.py
-          
-          # 3. Auto-replenish queue if remaining leads cover less than 3 days of sending
+          # 2. Auto-replenish queue if remaining leads cover less than 3 days of sending
           python replenish_queue.py
           
           # 4. Dispatch the day's batch of emails based on warmup limits
