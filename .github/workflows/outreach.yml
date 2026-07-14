@@ -23,7 +23,7 @@ jobs:
         run: |
           pip install -r requirements.txt
 
-      - name: Check Unsubscribes & Send Emails
+      - name: Send Emails
         env:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
@@ -31,10 +31,7 @@ jobs:
           # 1. Initialize DB if not exists
           python setup_db.py
           
-          # 2. Process incoming unsubscribe requests
-          python handle_unsubscribes.py
-          
-          # 3. Dispatch the day's batch of emails based on warmup limits
+          # 2. Dispatch the day's batch of emails based on warmup limits
           python send_emails.py --name "Jai" --company "Voice Calling AI" --delay 90
 
       - name: Save Campaign Progress (Commit database changes)
