@@ -1,0 +1,43 @@
+name: Daily Lead Replenisher & Scraper
+
+on:
+  schedule:
+    # Trigger daily at 08:00 UTC (3:00 AM Eastern Time / 1:30 PM IST)
+    - cron: '0 8 * * *'
+  # Allows manual trigger
+  workflow_dispatch:
+
+jobs:
+  replenish-leads:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run Lead Replenishment & Deep Enrichment
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+        run: |
+          # 1. Initialize DB if not exists
+          python setup_db.py
+          
+          # 2. Auto-replenish queue and run deep enrichment
+          python replenish_queue.py
+
+      - name: Save Campaign Progress (Commit database changes)
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add outreach.db
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-replenish and scrape lead emails [skip ci]" && git push)

@@ -2,8 +2,8 @@ name: Daily Email Sender
 
 on:
   schedule:
-    # Trigger daily at 14:00 UTC (9:00 AM Eastern Time)
-    - cron: '0 14 * * *'
+    # Trigger daily at 13:30 UTC (8:30 AM Eastern Time)
+    - cron: '30 13 * * *'
   # Allows manual trigger of the sending pipeline
   workflow_dispatch:
 
@@ -27,15 +27,14 @@ jobs:
         env:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
         run: |
           # 1. Initialize DB if not exists
           python setup_db.py
           
-          # 2. Auto-replenish queue if remaining leads cover less than 3 days of sending
-          python replenish_queue.py
+          # 2. Process incoming unsubscribe requests
+          python handle_unsubscribes.py
           
-          # 4. Dispatch the day's batch of emails based on warmup limits
+          # 3. Dispatch the day's batch of emails based on warmup limits
           python send_emails.py --name "Jai" --company "Voice Calling AI" --delay 90
 
       - name: Save Campaign Progress (Commit database changes)
