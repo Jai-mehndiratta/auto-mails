@@ -170,7 +170,7 @@ def auto_replenish_queue(db_path="outreach.db"):
             
             # Step 3: Scrape websites for emails
             print("Crawling websites for emails...")
-            enrich_cmd = [sys.executable, "enrich_leads_free.py", "--limit", "40", "--db", db_path]
+            enrich_cmd = [sys.executable, "enrich_leads_deep.py", "--limit", "40", "--db", db_path]
             subprocess.run(enrich_cmd, check=True)
             
             # Step 4: Log query as completed

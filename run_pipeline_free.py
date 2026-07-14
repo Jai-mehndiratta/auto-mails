@@ -53,7 +53,7 @@ def main():
         os.remove(csv_filename)
 
     print("\n=== Step 4: Scraping Emails Directly from Homepages (Free) ===")
-    enrich_cmd = [sys.executable, "enrich_leads_free.py"]
+    enrich_cmd = [sys.executable, "enrich_leads_deep.py"]
     run_command(enrich_cmd)
 
     # Optional Sending

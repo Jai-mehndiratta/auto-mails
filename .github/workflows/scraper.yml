@@ -36,7 +36,7 @@ jobs:
           python import_leads.py --csv temp_prospects.csv
           
           # 3. Crawl websites for email addresses in the background
-          python enrich_leads_free.py --limit 100
+          python enrich_leads_deep.py --limit 100
 
       - name: Save Scraping Results (Commit database changes)
         run: |

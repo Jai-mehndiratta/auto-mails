@@ -10,7 +10,6 @@ def initialize_database(db_path="outreach.db"):
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
     
-    # Create leads table
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS leads (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -20,7 +19,10 @@ def initialize_database(db_path="outreach.db"):
         phone TEXT,
         email TEXT UNIQUE,
         status TEXT DEFAULT 'pending', -- pending, emailed, unsubscribed, invalid
-        last_contacted TIMESTAMP
+        last_contacted TIMESTAMP,
+        email_source TEXT,
+        email_confidence INTEGER DEFAULT 0,
+        emails_all TEXT
     )
     """)
     
