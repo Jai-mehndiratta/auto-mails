@@ -56,6 +56,7 @@ def import_csv_to_db(csv_path, db_path="outreach.db"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Import leads from CSV to database.")
     parser.add_argument("--csv", required=True, help="Path to the leads CSV file")
+    parser.add_argument("--db", default="outreach.db", help="Path to the SQLite database")
     args = parser.parse_args()
     
-    import_csv_to_db(args.csv)
+    import_csv_to_db(args.csv, args.db)
